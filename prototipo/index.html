@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SquatGym - Gestión Centralizada</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles-mobile.css">
+</head>
+
+<body>
+    <div class="login-container" id="login-container">
+        <div class="login-box card">
+            <div class="login-header">
+                <div class="logo">
+                    <i class="fa-solid fa-dumbbell"></i>
+                    <span>SquatGym</span>
+                </div>
+                <h2>Iniciar Sesión</h2>
+                <p>Ingrese sus credenciales para acceder</p>
+            </div>
+            <form id="login-form" class="login-form">
+                <div class="form-group">
+                    <label for="login-username"><i class="fa-solid fa-user"></i> Usuario</label>
+                    <input type="text" id="login-username" class="form-control" placeholder="Ej: usuario123" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password"><i class="fa-solid fa-lock"></i> Contraseña</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+                    <div style="text-align: right; margin-top: 8px;">
+                        <a href="#" class="forgot-password-link" style="font-size: 0.85rem; color: var(--primary); text-decoration: none; transition: var(--transition);">¿Olvidó su contraseña?</a>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="login-role"><i class="fa-solid fa-id-badge"></i> Rol</label>
+                    <select id="login-role" class="form-control" required>
+                        <option value="" disabled selected>Seleccione su rol</option>
+                        <option value="admin">Administrador General</option>
+                        <option value="encargado">Encargado de Sucursal</option>
+                        <option value="secretaria">Secretaria</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary login-btn">
+                    Ingresar <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MOBILE TOP BAR -->
+    <header class="mobile-top-bar" id="mobileTopBar">
+        <div class="mtb-logo" id="mtb-logo-home">
+            <i class="fa-solid fa-dumbbell"></i>
+            <span>SquatGym</span>
+        </div>
+        <div class="mtb-right">
+            <div style="position:relative;" id="mobile-notif-wrapper">
+                <button class="mobile-notif-btn" id="mobile-notif-btn">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="badge">3</span>
+                </button>
+            </div>
+            <img src="https://ui-avatars.com/api/?name=Usuario&background=10b981&color=fff"
+                id="mobileUserAvatar" class="mtb-user-avatar" alt="Usuario">
+        </div>
+    </header>
+
+    <!-- MOBILE USER DRAWER -->
+    <div class="mobile-user-drawer" id="mobileUserDrawer" style="display:flex;">
+        <div class="mud-header">
+            <img src="https://ui-avatars.com/api/?name=Usuario&background=10b981&color=fff"
+                id="mobileDrawerAvatar" alt="Avatar">
+            <div class="mud-info">
+                <div class="mud-name" id="mobileDrawerName">Usuario</div>
+                <div class="mud-role" id="mobileDrawerRole">Rol</div>
+            </div>
+        </div>
+        <div class="mud-branch" data-allowed-roles="admin" id="mobileBranchWrapper">
+            <select class="form-control" id="mobileBranchSelect">
+                <option>📍 Sede Centro</option>
+                <option>📍 Sede Norte</option>
+            </select>
+        </div>
+        <div class="mud-logout" id="mobileLogoutBtn">
+            <i class="fa-solid fa-sign-out-alt"></i>
+            Cerrar Sesión
+        </div>
+    </div>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <nav class="mobile-bottom-nav" id="mobileBottomNav">
+        <div class="bnav-inner">
+            <button class="bnav-item active" data-target="view-welcome" id="bnav-home">
+                <i class="fa-solid fa-house"></i>
+                <span>Inicio</span>
+            </button>
+            <button class="bnav-item" data-target="view-legajos" data-allowed-roles="admin,encargado" id="bnav-legajos">
+                <i class="fa-solid fa-users"></i>
+                <span>Personal</span>
+            </button>
+            <button class="bnav-item" data-target="view-cronogramas" data-allowed-roles="admin,encargado,secretaria" id="bnav-cronograma">
+                <i class="fa-solid fa-calendar-alt"></i>
+                <span>Horarios</span>
+            </button>
+            <button class="bnav-item" data-target="view-asistencia" data-allowed-roles="encargado,secretaria" id="bnav-asistencia">
+                <i class="fa-solid fa-clock"></i>
+                <span>Asistencia</span>
+            </button>
+            <button class="bnav-item" data-target="view-pagos" data-allowed-roles="admin,encargado" id="bnav-pagos">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+                <span>Pagos</span>
+            </button>
+            <button class="bnav-item" data-target="view-novedades" data-allowed-roles="admin,secretaria" id="bnav-novedades">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <span>Novedades</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="app-container" id="app-container" style="display: none;">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <button id="global-sidebar-toggle" class="sidebar-toggle-btn" style="display: none;">
+            <div class="toggle-icon-container">
+                <i class="fa-solid fa-bars icon-bars"></i>
+                <i class="fa-solid fa-arrow-left icon-arrow"></i>
+            </div>
+        </button>
+
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header" style="position: relative; display: flex; flex-direction: column; gap: 8px;">
+                <div class="logo" id="logo-to-dashboard">
+                    <i class="fa-solid fa-dumbbell"></i>
+                    <span>SquatGym</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" style="display: flex; flex-direction: column;">
+                <div class="nav-section">Menú</div>
+                <a href="#" class="nav-item" data-target="view-legajos" data-allowed-roles="admin,encargado">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Administración Personal</span>
+                </a>
+                <a href="#" class="nav-item" data-target="view-cronogramas"
+                    data-allowed-roles="admin,encargado,secretaria">
+                    <i class="fa-solid fa-calendar-alt"></i>
+                    <span>Cronograma y Actividades</span>
+                </a>
+                <a href="#" class="nav-item" data-target="view-asistencia"
+                    data-allowed-roles="encargado,secretaria">
+                    <i class="fa-solid fa-clock"></i>
+                    <span>Control de Asistencia</span>
+                </a>
+                <a href="#" class="nav-item" data-target="view-pagos" data-allowed-roles="admin,encargado">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <span>Gestión de Pagos</span>
+                </a>
+                <a href="#" class="nav-item" data-target="view-novedades"
+                    data-allowed-roles="admin,secretaria">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <span>Novedades e Incidentes</span>
+                </a>
+            </nav>
+
+            <div class="user-profile">
+                <div class="avatar">
+                    <img src="https://ui-avatars.com/api/?name=Admin+General&background=10b981&color=fff"
+                        id="userAvatarWeb" alt="User">
+                </div>
+                <div class="user-info">
+                    <span class="user-name" id="userNameWeb">Admin General</span>
+                    <span id="roleDisplayWeb" class="user-role"
+                        style="color:var(--text-secondary); margin-top:2px;">Administrador</span>
+                </div>
+                <i class="fa-solid fa-sign-out-alt logout-icon"></i>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+
+                <div class="top-clock" id="live-clock"
+                    style="font-weight: 600; font-size: 1.1rem; color: var(--text-secondary); display: flex; align-items: center; gap: 10px;">
+                    <i class="fa-regular fa-clock" style="color: var(--primary);"></i> <span
+                        id="clock-time">--:--</span>
+                </div>
+
+                <div class="header-actions">
+                    <div style="position: relative;" id="notification-wrapper">
+                        <button class="icon-btn" id="notification-btn"><i class="fa-solid fa-bell"></i><span
+                                class="badge">3</span></button>
+                        <div id="notification-dropdown" class="notification-dropdown">
+                            <div class="dropdown-header">
+                                <h4>Novedades Recientes</h4>
+                                <span>3 nuevas</span>
+                            </div>
+                            <ul class="dropdown-list">
+                                <li class="dropdown-item unread">
+                                    <div class="item-icon emerald"><i class="fa-solid fa-check"></i></div>
+                                    <div class="item-content">
+                                        <p>Turno de <strong>Carlos Gómez</strong> confirmado</p>
+                                        <span>Hace 5 min</span>
+                                    </div>
+                                </li>
+                                <li class="dropdown-item unread">
+                                    <div class="item-icon orange"><i class="fa-solid fa-clock"></i></div>
+                                    <div class="item-content">
+                                        <p>Llegada tarde reportada: <strong>Laura Silva</strong></p>
+                                        <span>Hace 12 min</span>
+                                    </div>
+                                </li>
+                            </ul>
+                            <div class="dropdown-footer">
+                                <a href="#" id="view-all-novedades">Ver todas las novedades</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="branch-selector" data-allowed-roles="admin">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <select class="form-control"
+                            style="background-color: transparent; border: none; color: inherit; font-family: inherit; font-size: inherit; outline: none;">
+                            <option>Sede Centro</option>
+                            <option>Sede Norte</option>
+                        </select>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <section id="view-welcome" class="view-section active">
+                    <div class="welcome-container"
+                        style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: calc(100vh - 140px); text-align: center; padding: 40px; color: var(--text-primary);">
+                        <div class="welcome-card"
+                            style="background: var(--bg-panel); border: 1px solid var(--border-light); padding: 48px; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); max-width: 600px; display: flex; flex-direction: column; align-items: center; gap: 24px; animation: fadeIn 0.5s ease-out;">
+                            <div class="welcome-icon"
+                                style="font-size: 64px; color: var(--primary); background: var(--primary-glow); width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px var(--primary-glow);">
+                                <i class="fa-solid fa-dumbbell"></i>
+                            </div>
+                            <h2 style="font-size: 2.2rem; font-weight: 700; margin: 0; color: var(--text-primary);">
+                                ¡Bienvenido, <span id="welcome-username-text">Usuario</span>!</h2>
+                            <p style="font-size: 1.1rem; color: var(--text-secondary); line-height: 1.6; margin: 0;">
+                                Sistema de Gestión y Administración de Personal. Para comenzar a trabajar, haz clic en
+                                el botón de <strong>Menú</strong> en la barra lateral e ingresa al módulo que necesites.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-legajos" class="view-section">
+                    <div class="page-header">
+                        <div class="header-text">
+                            <h2>Administración de Personal</h2>
+                        </div>
+                        <button class="btn btn-primary"
+                            onclick="window.regresarAltaFormulario(); document.getElementById('modal-nuevo-empleado').style.display='flex'"
+                            title="Nuevo Empleado"
+                            style="display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; padding: 0; font-size: 1.2rem; border-radius: 50%;">
+                            <i class="fa-solid fa-user-plus"></i>
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="filters-row" style="margin-bottom: 20px;">
+                            <input type="text" id="filter-legajo-search" class="filter-input"
+                                placeholder="🔍 Buscar por nombre..." style="flex: 1; min-width: 250px;">
+                            <select id="filter-legajo-estado" class="filter-select" style="min-width: 180px;">
+                                <option value="Todos">Todos los estados</option>
+                                <option value="Activo">Activo</option>
+                                <option value="De Licencia">De Licencia</option>
+                            </select>
+                        </div>
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>DNI</th>
+                                        <th>Empleado</th>
+                                        <th>Contacto</th>
+                                        <th>Rol</th>
+                                        <th id="col-estado-header">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="body-legajos"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-cronogramas" class="view-section">
+                    <div class="page-header">
+                        <div class="header-text">
+                            <h2>Panel de Cronograma y Actividades</h2>
+                        </div>
+                        <div class="header-filters">
+                            <input type="week" class="filter-input" value="2026-W24">
+                            <button class="btn btn-primary"
+                                onclick="window.abrirAsignarActividadModal()">
+                                <i class="fa-solid fa-calendar-plus"></i> Asignar Actividad
+                            </button>
+                        </div>
+                    </div>
+                    <div class="calendar-wrapper card" style="padding: 0; overflow: hidden;">
+                        <div id="cronograma-grid" style="overflow-x: auto; overflow-y: auto; max-height: 70vh;">
+                            <!-- Generated by JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-asistencia" class="view-section">
+                    <div class="page-header" data-allowed-roles="secretaria">
+                        <div class="header-text">
+                            <h2>Buscador de Empleado</h2>
+                        </div>
+                    </div>
+
+                    <div data-allowed-roles="secretaria">
+                        <h3
+                            style="margin-bottom: 15px; font-size: 1.1rem; color: var(--text-primary); border-bottom: 2px solid var(--primary); display: inline-block; padding-bottom: 5px;">
+                            Marcar Asistencia</h3>
+                        <div class="card" style="margin-bottom: 30px; padding: 24px;">
+                            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                                <div style="flex: 1; min-width: 300px; position: relative;"
+                                    id="profesor-search-container">
+                                    <i class="fa-solid fa-search"
+                                        style="position: absolute; left: 16px; top: 22px; transform: translateY(-50%); color: var(--text-secondary); z-index: 2;"></i>
+                                    <input type="text" id="profesor-search-input" class="filter-input"
+                                        placeholder="Busque el empleado por Nombre, Apellido, o DNI..."
+                                        style="width: 100%; padding-left: 45px; height: 44px; border-radius: 8px; border-color: var(--primary);">
+
+                                    <div id="profesor-search-dropdown"
+                                        style="position: absolute; top: 50px; left: 0; right: 0; background-color: var(--bg-panel); border: 1px solid var(--border-light); border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5); z-index: 10; display: none; max-height: 250px; overflow-y: auto;">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="profesor-result-panel"
+                                style="display: none; background-color: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 12px; padding: 20px; margin-top: 20px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+                                <div style="display: flex; align-items: center; gap: 16px;">
+                                    <img src="" id="result-prof-avatar" alt="Avatar"
+                                        style="width: 60px; height: 60px; border-radius: 50%;">
+                                    <div>
+                                        <h4 id="result-prof-name"
+                                            style="margin: 0; font-size: 1.2rem; font-weight: 600; color: var(--text-primary);">
+                                            Nombre</h4>
+                                        <p id="result-prof-role"
+                                            style="margin: 4px 0 0 0; color: var(--text-secondary); font-size: 0.9rem;">
+                                            Rol</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <button id="btn-marcar-ingreso-unico" class="btn btn-primary"
+                                        style="padding: 12px 30px; font-size: 1.1rem; border-radius: 8px;">
+                                        <i class="fa-solid fa-fingerprint"></i> MARCAR INGRESO
+                                    </button>
+                                    <a href="#" id="btn-cancelar-asistencia"
+                                        style="display: block; text-align: center; margin-top: 8px; font-size: 0.85rem; color: var(--text-secondary);">Cancelar</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 15px; margin-top: 20px;">
+                        <h3
+                            style="margin: 0; font-size: 1.1rem; color: var(--text-primary); border-bottom: 2px solid var(--accent-blue); display: inline-block; padding-bottom: 5px;">
+                            Control de Asistencias</h3>
+                    </div>
+
+                    <div class="tabs-nav" id="tabs-asistencia" style="display: flex; align-items: center;">
+                        <button class="tab-btn active" data-tab="tab-asistencia-detalle"><i
+                                class="fa-solid fa-list"></i> Registro e Historial</button>
+                        <button class="tab-btn" data-tab="tab-asistencia-resumen"><i class="fa-solid fa-table"></i>
+                            Resumen</button>
+                        <button class="btn" id="btn-imprimir-asistencia"
+                            style="margin-left: auto; margin-right: 34px; margin-bottom: 10px; background-color: var(--primary); color: white; border: none; font-weight: 600; padding: 8px 16px; border-radius: 6px; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3); transition: all 0.2s;"><i
+                                class="fa-solid fa-file-pdf"></i> Exportar</button>
+                    </div>
+
+                    <div style="overflow: hidden; width: 100%; padding-bottom: 5px;">
+                        <div id="asistencias-slider"
+                            style="display: flex; width: 200%; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1); transform: translateX(0);">
+
+                            <div id="tab-asistencia-detalle" class="tab-content"
+                                style="width: 50%; flex-shrink: 0; display: block; padding-right: 10px;">
+                                <div class="card">
+                                    <div class="filters-row" style="flex-wrap: wrap; align-items: center;">
+                                        <div style="flex: 1; min-width: 150px; position: relative;"
+                                            id="filter-nombre-container">
+                                            <input type="text" id="filter-asistencia-nombre" class="filter-input"
+                                                placeholder="Filtrar por nombre..." style="width: 100%;">
+                                            <div id="filter-asistencia-dropdown"
+                                                style="position: absolute; top: 100%; left: 0; right: 0; background-color: var(--bg-panel); border: 1px solid var(--border-light); border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5); z-index: 10; display: none; max-height: 250px; overflow-y: auto; margin-top: 4px;">
+                                            </div>
+                                        </div>
+
+                                        <div id="filtros-fecha-asistencia"
+                                            style="display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.02); padding: 4px 12px; border-radius: 8px; border: 1px solid var(--border);">
+                                            <span
+                                                style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">Desde:</span>
+                                            <input type="date" id="filter-asistencia-desde" class="filter-input"
+                                                style="border: none; background: transparent; padding: 4px; height: auto;">
+                                            <span
+                                                style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">Hasta:</span>
+                                            <input type="date" id="filter-asistencia-hasta" class="filter-input"
+                                                style="border: none; background: transparent; padding: 4px; height: auto;">
+                                        </div>
+
+                                        <select id="filter-asistencia-turno" class="filter-select">
+                                            <option>Todos los Turnos</option>
+                                            <option>Mañana</option>
+                                            <option>Tarde</option>
+                                            <option>Noche</option>
+                                        </select>
+                                        <select id="filter-asistencia-estado" class="filter-select">
+                                            <option>Todos los Estados</option>
+                                            <option>Presente</option>
+                                            <option>Tarde</option>
+                                            <option>Ausente</option>
+                                        </select>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Fecha</th>
+                                                    <th id="col-empleado-asistencia">Empleado</th>
+                                                    <th id="col-turno-asistencia">Turno</th>
+                                                    <th id="col-ingreso-asistencia">Ingreso Detectado</th>
+                                                    <th id="col-estado-asistencia">Estado</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="body-asistencias">
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="pagination" id="pagination-asistencias"
+                                        style="margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="tab-asistencia-resumen" class="tab-content"
+                                style="width: 50%; flex-shrink: 0; display: block; padding-left: 10px;">
+                                <div class="card">
+                                    <div class="filters-row" style="flex-wrap: wrap; align-items: center;">
+                                        <div style="flex: 1; min-width: 150px; position: relative;"
+                                            id="filter-resumen-nombre-container">
+                                            <input type="text" id="filter-resumen-nombre" class="filter-input"
+                                                placeholder="Filtrar por nombre..." style="width: 100%;">
+                                            <div id="filter-resumen-dropdown"
+                                                style="position: absolute; top: 100%; left: 0; right: 0; background-color: var(--bg-panel); border: 1px solid var(--border-light); border-radius: 8px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5); z-index: 10; display: none; max-height: 250px; overflow-y: auto; margin-top: 4px;">
+                                            </div>
+                                        </div>
+                                        <div id="filtros-fecha-resumen"
+                                            style="display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.02); padding: 4px 12px; border-radius: 8px; border: 1px solid var(--border);">
+                                            <span
+                                                style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">Desde:</span>
+                                            <input type="date" id="filter-resumen-desde" class="filter-input"
+                                                style="border: none; background: transparent; padding: 4px; height: auto;">
+                                            <span
+                                                style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">Hasta:</span>
+                                            <input type="date" id="filter-resumen-hasta" class="filter-input"
+                                                style="border: none; background: transparent; padding: 4px; height: auto;">
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="data-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Empleado</th>
+                                                    <th>Asistencias</th>
+                                                    <th>Inasistencias</th>
+                                                    <th>Justificaciones</th>
+                                                    <th>Total Horas Trab.</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="body-resumen-asistencias">
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div class="pagination" id="pagination-resumen"
+                                        style="margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </section>
+
+                <section id="view-pagos" class="view-section">
+                    <div class="page-header">
+                        <div class="header-text">
+                            <h2>Gestión de Pagos y Egresos</h2>
+                        </div>
+                    </div>
+
+                    <div class="tabs-nav">
+                        <button class="tab-btn active" data-tab="tab-resumen"><i class="fa-solid fa-chart-pie"></i>
+                            Resumen Estadístico</button>
+                        <button class="tab-btn" data-tab="tab-registro-entidades"><i
+                                class="fa-solid fa-address-book"></i> Registro de Pagos</button>
+                        <button class="tab-btn" data-tab="tab-historial"><i class="fa-solid fa-list-check"></i>
+                            Historial de Pagos</button>
+                    </div>
+
+                    <div id="tab-resumen" class="tab-content active">
+                        <div
+                            style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%); color: white; padding: 14px 20px; border-radius: 10px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 15px rgba(16,185,129,0.3); flex-wrap: wrap; gap: 15px;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <i class="fa-regular fa-calendar-check" style="font-size: 1.6rem;"></i>
+                                <div style="display: flex; flex-direction: column;">
+                                    <span
+                                        style="font-size: 0.85rem; opacity: 0.9; text-transform: uppercase; letter-spacing: 1px;"
+                                        id="banner-periodo-etiqueta">Análisis Mensual</span>
+                                    <span style="font-size: 1.2rem; font-weight: 700;" id="banner-periodo-texto">Mayo
+                                        2026</span>
+                                </div>
+                            </div>
+
+                            <div
+                                style="display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 8px; backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.3);">
+                                <select id="selector-tipo-periodo"
+                                    style="background: transparent; border: none; color: white; font-family: inherit; font-size: 0.85rem; font-weight: 600; outline: none; cursor: pointer; border-right: 1px solid rgba(255,255,255,0.3); padding-right: 10px; margin-right: 5px; color-scheme: dark;">
+                                    <option value="mensual">Vista Mensual</option>
+                                    <option value="anual">Vista Anual</option>
+                                </select>
+                                <input type="month" id="input-periodo-mes" value="2026-05"
+                                    style="background: transparent; border: none; color: white; font-family: inherit; font-size: 0.95rem; font-weight: 600; outline: none; cursor: pointer; color-scheme: dark;">
+                                <input type="number" id="input-periodo-anio" value="2026" min="2020" max="2030"
+                                    style="display: none; background: transparent; border: none; color: white; font-family: inherit; font-size: 0.95rem; font-weight: 600; width: 60px; outline: none; cursor: pointer; color-scheme: dark;">
+                                <select id="input-periodo-anio-select"
+                                    style="display: none; background: transparent; border: none; color: white; font-family: inherit; font-size: 0.95rem; font-weight: 600; outline: none; cursor: pointer; color-scheme: dark; -webkit-appearance: none; appearance: none; padding-right: 4px;">
+                                    <option value="2015" style="background: #059669;">2015</option>
+                                    <option value="2016" style="background: #059669;">2016</option>
+                                    <option value="2017" style="background: #059669;">2017</option>
+                                    <option value="2018" style="background: #059669;">2018</option>
+                                    <option value="2019" style="background: #059669;">2019</option>
+                                    <option value="2020" style="background: #059669;">2020</option>
+                                    <option value="2021" style="background: #059669;">2021</option>
+                                    <option value="2022" style="background: #059669;">2022</option>
+                                    <option value="2023" style="background: #059669;">2023</option>
+                                    <option value="2024" style="background: #059669;">2024</option>
+                                    <option value="2025" style="background: #059669;">2025</option>
+                                    <option value="2026" style="background: #059669;" selected>2026</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="stats-grid" style="margin-bottom: 24px; grid-template-columns: 1fr 1fr;">
+                            <div class="stat-card">
+                                <div class="stat-icon red"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                                <div class="stat-info">
+                                    <h3>Total Egresos</h3>
+                                    <div class="value" id="resumen-total-pago">$ 1,095,000</div>
+                                    <span class="trend negative"><i class="fa-solid fa-arrow-up"></i> +5% vs periodo
+                                        anterior</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon blue"><i class="fa-solid fa-wallet"></i></div>
+                                <div class="stat-info">
+                                    <h3>Categoría de Mayor Gasto</h3>
+                                    <div class="value" id="resumen-mayor-gasto">Servicio Fijo</div>
+                                    <span class="trend" id="resumen-mayor-gasto-sede">Sede Centro y Norte</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chart-card"
+                            style="background: var(--bg-panel); border-radius: var(--radius-lg); border: 1px solid var(--border-light); padding: 24px; box-shadow: var(--shadow-md);">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                                <div>
+                                    <h3
+                                        style="font-size: 1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px;">
+                                        Egresos del Último Mes por Categoría</h3>
+                                    <p id="resumen-chart-subtitle"
+                                        style="font-size: 0.85rem; color: var(--text-secondary);">Desglose de gastos
+                                        por
+                                        categoría — Mayo 2026</p>
+                                </div>
+                                <span id="resumen-chart-badge"
+                                    style="font-size: 0.8rem; font-weight: 600; color: var(--primary); background: var(--primary-glow); padding: 4px 12px; border-radius: 20px;">Mayo
+                                    2026</span>
+                            </div>
+                            <div style="height: 280px;">
+                                <canvas id="resumenEgresosCatChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-historial" class="tab-content" style="display: none;">
+                        <div style="display: flex; justify-content: flex-end; margin-bottom: 15px;">
+                            <button class="btn" id="btn-imprimir-pagos"
+                                style="margin-right: 24px; background-color: var(--primary); color: white; border: none; font-weight: 600; padding: 8px 16px; border-radius: 6px; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3); transition: all 0.2s;"><i
+                                    class="fa-solid fa-file-pdf"></i> Exportar</button>
+                        </div>
+                        <div class="card">
+                            <div class="filters-row"
+                                style="flex-wrap: wrap; gap: 12px; margin-bottom: 20px; align-items: center;">
+                                <input type="text" id="filter-pago-search" class="filter-input"
+                                    placeholder="🔍 Buscar por entidad..." style="flex: 1; min-width: 200px;">
+                                <div
+                                    style="display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.02); padding: 4px 12px; border-radius: 8px; border: 1px solid var(--border);">
+                                    <span
+                                        style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">Desde:</span>
+                                    <input type="date" id="filter-pago-fecha-desde" class="filter-input"
+                                        style="border: none; background: transparent; padding: 4px; height: auto;">
+                                    <span
+                                        style="font-size: 0.85rem; color: var(--text-secondary); font-weight: 600;">Hasta:</span>
+                                    <input type="date" id="filter-pago-fecha-hasta" class="filter-input"
+                                        style="border: none; background: transparent; padding: 4px; height: auto;">
+                                </div>
+                                <select id="filter-pago-categoria" class="filter-select">
+                                    <option value="Todos">Todas las categorías</option>
+                                    <option value="Proveedores">Proveedores</option>
+                                    <option value="Servicio Fijo">Servicio Fijo</option>
+                                    <option value="Técnicos">Técnicos</option>
+                                </select>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table" id="tabla-pagos">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Entidad</th>
+                                            <th class="col-categoria">Categoría</th>
+                                            <th>Método</th>
+                                            <th>Monto</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="body-pagos"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-registro-entidades" class="tab-content" style="display: none;">
+                        <div class="card">
+                            <div class="page-header" style="margin-bottom: 20px; align-items: center;">
+                                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                                    <input type="text" id="filter-entidad-search" class="filter-input"
+                                        placeholder="🔍 Buscar por contacto..." style="width: 350px; max-width: 100%;">
+                                    <select id="filter-entidad-tipo" class="filter-select" style="min-width: 160px;">
+                                        <option value="Todos">Todos los tipos</option>
+                                        <option value="Proveedor">Proveedor</option>
+                                        <option value="Técnico">Técnico</option>
+                                        <option value="Servicio Fijo">Servicio Fijo</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-primary"
+                                    onclick="window.regresarContactoFormulario(); document.getElementById('modal-nuevo-contacto').style.display='flex'">
+                                    <i class="fa-solid fa-user-plus"></i> Nuevo Contacto
+                                </button>
+                            </div>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Entidad / Empresa</th>
+                                        <th class="col-entidad-tipo">Tipo</th>
+                                        <th>Información de Contacto</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="body-entidades"></tbody>
+                            </table>
+                            <div class="pagination" id="pagination-entidades"
+                                style="margin-top: 20px; display: flex; justify-content: center; gap: 5px;"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="view-novedades" class="view-section">
+                    <div class="page-header">
+                        <div class="header-text">
+                            <h2>Registro de Novedades e Incidentes</h2>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-outline" id="btn-toggle-historial-novedades"><i
+                                    class="fa-solid fa-clock-rotate-left"></i> Historial</button>
+                            <button class="btn btn-primary"
+                                onclick="document.getElementById('modal-novedad').style.display='flex'"><i
+                                    class="fa-solid fa-plus"></i> Cargar Novedad</button>
+                        </div>
+                    </div>
+
+                    <div id="novedades-actuales">
+                        <h3 style="margin-bottom: 15px; font-size: 1.1rem; color: var(--text-primary);">Novedades
+                            Recientes (Hoy)</h3>
+                        <div class="news-feed">
+                            <div class="news-card">
+                                <div class="news-header">
+                                    <span class="news-type type-absence">Ausencia</span>
+                                    <span class="news-date">Hace 2 horas</span>
+                                </div>
+                                <h3>Ausencia Prof. Martín Diaz</h3>
+                                <p>El profesor no se presentó al turno. Se reasignó la clase temporalmente a Carlos
+                                    Gómez.</p>
+                                <div class="news-footer"><span class="reporter">Reportado por: María Pérez
+                                        (Sec)</span>
+                                </div>
+                            </div>
+                            <div class="news-card" style="border-left-color: var(--accent-red);">
+                                <div class="news-header">
+                                    <span class="news-type"
+                                        style="background: rgba(239, 68, 68, 0.2); color: #b91c1c;">Queja de
+                                        Cliente</span>
+                                    <span class="news-date">Hace 3 horas</span>
+                                </div>
+                                <h3>Vestuarios sin agua caliente</h3>
+                                <p>Dos socios se quejaron porque no hay agua caliente en el vestuario de hombres.
+                                    Termotanque a revisar.</p>
+                                <div class="news-footer"><span class="reporter">Reportado por: María Pérez
+                                        (Sec)</span>
+                                </div>
+                            </div>
+                            <div class="news-card" style="border-left-color: var(--accent-blue);">
+                                <div class="news-header">
+                                    <span class="news-type"
+                                        style="background: rgba(59, 130, 246, 0.2); color: var(--accent-blue);">Mantenimiento</span>
+                                    <span class="news-date">Hace 5 horas</span>
+                                </div>
+                                <h3>Caño roto en sala de Musculación</h3>
+                                <p>Se detectó una pérdida de agua cerca de las mancuernas. Se cerró la llave de paso
+                                    sectorizada.</p>
+                                <div class="news-footer"><span class="reporter">Reportado por: Adrián López
+                                        (Enc)</span>
+                                </div>
+                            </div>
+                            <div class="news-card" style="border-left-color: var(--accent-orange);">
+                                <div class="news-header">
+                                    <span class="news-type type-incident">Incidente</span>
+                                    <span class="news-date">Hace 6 horas</span>
+                                </div>
+                                <h3>Corte de luz en sector de Spinning</h3>
+                                <p>Se produjo una sobrecarga en los aires acondicionados del salón. Electricista
+                                    convocado.</p>
+                                <div class="news-footer"><span class="reporter">Reportado por: María Pérez (Sec)</span>
+                                </div>
+                            </div>
+                            <div class="news-card" style="border-left-color: #a855f7;">
+                                <div class="news-header">
+                                    <span class="news-type type-replacement">Reemplazo</span>
+                                    <span class="news-date">Hace 8 horas</span>
+                                </div>
+                                <h3>Reemplazo de turno mañana</h3>
+                                <p>El Prof. Carlos Gómez cubrirá la clase de las 8:00 del Prof. Martín Díaz.</p>
+                                <div class="news-footer"><span class="reporter">Reportado por: Adrián López (Enc)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="novedades-historial"
+                        style="display: none; background-color: rgba(0,0,0,0.02); padding: 24px; border-radius: var(--radius-lg); border: 1px dashed var(--border); border-top: 4px solid var(--text-secondary); margin-top: 40px;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3
+                                style="margin: 0; font-size: 1.2rem; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+                                <i class="fa-solid fa-box-archive" style="color: var(--text-secondary);"></i>
+                                Archivo
+                                Histórico
+                            </h3>
+                            <input type="month" value="2026-04" class="filter-input" style="height: 38px;">
+                        </div>
+                        <div class="news-feed">
+                            <div class="news-card" style="opacity: 0.85; background-color: rgba(255, 255, 255, 0.6);">
+                                <div class="news-header">
+                                    <span class="news-type type-incident">Incidente</span>
+                                    <span class="news-date">28 Abril 2026</span>
+                                </div>
+                                <h3>Falla eléctrica general</h3>
+                                <p>Corte de luz en Sede Norte durante 2 horas. Clases suspendidas en ese periodo.
+                                </p>
+                                <div class="news-footer"><span class="reporter">Reportado por: Adrián López
+                                        (Enc)</span>
+                                </div>
+                            </div>
+                            <div class="news-card" style="opacity: 0.85; background-color: rgba(255, 255, 255, 0.6);">
+                                <div class="news-header">
+                                    <span class="news-type type-absence">Llegada Tarde</span>
+                                    <span class="news-date">15 Abril 2026</span>
+                                </div>
+                                <h3>Retraso Prof. Laura Silva</h3>
+                                <p>Llegó 30 minutos tarde a la clase de Zumba por problemas con el transporte
+                                    público.
+                                </p>
+                                <div class="news-footer"><span class="reporter">Reportado por: Secretaría</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <div id="modal-nuevo-empleado" class="modal-overlay">
+        <div class="modal-content" style="width: 500px; max-height: 90vh; display: flex; flex-direction: column;">
+            <div class="modal-header">
+                <h3 id="alta-modal-title">Alta de Empleado</h3>
+                <button class="close-btn"
+                    onclick="document.getElementById('modal-nuevo-empleado').style.display='none'"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- STEP 1: FORMULARIO -->
+            <div id="alta-form-step" style="display: flex; flex-direction: column; flex: 1; overflow-y: auto;">
+                <div class="modal-body" style="flex: 1; padding: 20px 24px;">
+                    <div class="form-group"><label>Nombre Completo</label><input type="text" class="form-control"
+                            placeholder="Ej: Juan Perez"></div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group"><label>DNI</label><input type="text" id="empleado-dni"
+                                class="form-control" placeholder="XX.XXX.XXX"></div>
+                        <div class="form-group">
+                            <label>Fecha de nacimiento</label>
+                            <div style="display: flex; gap: 5px;">
+                                <input type="text" id="fnac-dia" class="form-control fnac-part" placeholder="Día"
+                                    list="lista-dias" style="padding: 6px; text-align: center; flex: 1;">
+                                <input type="text" id="fnac-mes" class="form-control fnac-part" placeholder="Mes"
+                                    list="lista-meses" style="padding: 6px; text-align: center; flex: 1;">
+                                <input type="text" id="fnac-anio" class="form-control fnac-part" placeholder="Año"
+                                    list="lista-anios" style="padding: 6px; text-align: center; flex: 1.5;">
+                            </div>
+                            <datalist id="lista-dias"></datalist>
+                            <datalist id="lista-meses"></datalist>
+                            <datalist id="lista-anios"></datalist>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group"><label>Teléfono</label><input type="text" class="form-control"
+                                placeholder="Ej: 3624-123456"></div>
+                        <div class="form-group"><label>Correo Electrónico</label><input type="email"
+                                class="form-control" placeholder="ejemplo@gym.com"></div>
+                    </div>
+                    <div class="form-group"><label>Dirección</label><input type="text" class="form-control"
+                            placeholder="Ej: Av. San Martín 123"></div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group"><label>Rol</label><select class="form-control" data-opcional="true">
+                                <option>Profesor</option>
+                                <option>Secretaria</option>
+                                <option>Encargado</option>
+                            </select></div>
+                        <div class="form-group"><label>Turno Fijo</label><select class="form-control"
+                                data-opcional="true">
+                                <option>Mañana</option>
+                                <option>Tarde</option>
+                                <option>Noche</option>
+                            </select></div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="padding: 16px 24px;">
+                    <button class="btn btn-outline"
+                        onclick="document.getElementById('modal-nuevo-empleado').style.display='none'">Cancelar</button>
+                    <button class="btn btn-primary" onclick="window.mostrarConfirmacionAlta()">Guardar</button>
+                </div>
+            </div>
+
+            <!-- STEP 2: CONFIRMACIÓN -->
+            <div id="alta-confirm-step" style="display: none; flex-direction: column; flex: 1; overflow-y: auto;">
+                <div class="modal-body" style="flex: 1; padding: 24px; text-align: center;">
+                    <div
+                        style="font-size: 48px; color: var(--primary); margin-bottom: 16px; background: var(--primary-glow); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+                    <h4 style="margin: 0 0 10px; font-size: 1.2rem; font-weight: 600; color: var(--text-primary);">
+                        Confirmación Empleado</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">Verifique que los
+                        datos ingresados sean correctos antes de continuar.</p>
+
+                    <div
+                        style="text-align: left; background: var(--bg-hover); border: 1px solid var(--border-light); padding: 16px; border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem;">
+                        <div
+                            style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-light); padding-bottom: 6px;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">Nombre Completo:</span>
+                            <span id="confirm-alta-nombre"
+                                style="font-weight: 600; color: var(--text-primary); text-transform: capitalize;"></span>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-light); padding-bottom: 6px;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">DNI:</span>
+                            <span id="confirm-alta-dni" style="font-weight: 600; color: var(--text-primary);"></span>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-light); padding-bottom: 6px;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">Rol:</span>
+                            <span id="confirm-alta-rol" style="font-weight: 600; color: var(--primary);"></span>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-light); padding-bottom: 6px;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">Turno Fijo:</span>
+                            <span id="confirm-alta-turno" style="font-weight: 600; color: var(--text-primary);"></span>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-light); padding-bottom: 6px;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">Teléfono:</span>
+                            <span id="confirm-alta-telefono"
+                                style="font-weight: 600; color: var(--text-primary);"></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">Dirección:</span>
+                            <span id="confirm-alta-direccion"
+                                style="font-weight: 600; color: var(--text-primary); text-align: right; max-width: 60%;"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer"
+                    style="padding: 16px 24px; gap: 12px; display: flex; justify-content: flex-end;">
+                    <button class="btn btn-outline" onclick="window.regresarAltaFormulario()">Volver</button>
+                    <button class="btn btn-primary" onclick="window.confirmarAltaGuardado()">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-detalle-empleado" class="modal-overlay">
+        <div class="modal-content" style="width: 600px;">
+            <div class="modal-header">
+                <h3>Ficha del Empleado</h3>
+                <button class="close-btn"
+                    onclick="document.getElementById('modal-detalle-empleado').style.display='none'"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="detalle-empleado-body"></div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <div style="display: flex; gap: 10px;">
+                    <button id="btn-editar-empleado-ficha" class="btn btn-outline"
+                        style="color: var(--primary); border-color: var(--primary);"><i class="fa-solid fa-pen"></i>
+                        <span id="text-btn-editar-empleado">Editar</span></button>
+                    <button id="btn-eliminar-empleado-ficha" class="btn btn-outline"
+                        style="color: var(--accent-red); border-color: var(--accent-red);"><i
+                            class="fa-solid fa-trash"></i></button>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-outline"
+                        onclick="document.getElementById('modal-detalle-empleado').style.display='none'">Cerrar</button>
+                    <button class="btn btn-primary" id="btn-exportar-ficha-empleado"><i
+                            class="fa-solid fa-file-pdf"></i>
+                        Imprimir Ficha</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-nuevo-contacto" class="modal-overlay">
+        <div class="modal-content" style="width: 550px; max-height: 90vh; display: flex; flex-direction: column;">
+            <div class="modal-header">
+                <h3 id="contacto-modal-title">Nuevo Contacto</h3>
+                <button class="close-btn"
+                    onclick="document.getElementById('modal-nuevo-contacto').style.display='none'"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- STEP 1: FORMULARIO -->
+            <div id="contacto-form-step" style="display: flex; flex-direction: column; flex: 1; overflow-y: auto;">
+                <div class="modal-body" style="flex: 1; padding: 20px 24px;">
+                    <div class="form-group"><label>Nombre de la Empresa / Técnico</label><input type="text"
+                            class="form-control"></div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                        <div class="form-group"><label>Tipo</label><select class="form-control" data-opcional="true">
+                                <option>Proveedor</option>
+                                <option>Técnico</option>
+                                <option>Servicio Fijo</option>
+                            </select></div>
+                        <div class="form-group"><label>Teléfono</label><input type="text" class="form-control"></div>
+                    </div>
+                    <div class="form-group" style="margin-top: 15px;"><label>Dirección</label><input type="text"
+                            class="form-control" placeholder="Ej: Av. San Martín 123"></div>
+                    <div class="form-group" style="margin-top: 15px;"><label>Correo Electrónico (Opcional)</label><input
+                            type="email" class="form-control" placeholder="ejemplo@correo.com"></div>
+                </div>
+                <div class="modal-footer" style="padding: 16px 24px;">
+                    <button class="btn btn-outline"
+                        onclick="document.getElementById('modal-nuevo-contacto').style.display='none'">Cancelar</button>
+                    <button class="btn btn-primary" onclick="window.mostrarConfirmacionContacto()">Guardar</button>
+                </div>
+            </div>
+
+            <!-- STEP 2: CONFIRMACIÓN -->
+            <div id="contacto-confirm-step" style="display: none; flex-direction: column; flex: 1; overflow-y: auto;">
+                <div class="modal-body" style="flex: 1; padding: 24px; text-align: center;">
+                    <div
+                        style="font-size: 48px; color: var(--primary); margin-bottom: 16px; background: var(--primary-glow); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fa-solid fa-address-card"></i>
+                    </div>
+                    <h4 style="margin: 0 0 10px; font-size: 1.2rem; font-weight: 600; color: var(--text-primary);">
+                        Confirmación contacto</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">Verifique la
+                        información antes de guardar el contacto en el registro.</p>
+
+                    <div
+                        style="text-align: left; background: var(--bg-hover); border: 1px solid var(--border-light); padding: 16px; border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem;">
+                        <div
+                            style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-light); padding-bottom: 6px;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">Nombre/Empresa:</span>
+                            <span id="confirm-contacto-nombre"
+                                style="font-weight: 600; color: var(--text-primary); text-transform: capitalize;"></span>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-light); padding-bottom: 6px;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">Tipo:</span>
+                            <span id="confirm-contacto-tipo" style="font-weight: 600; color: var(--primary);"></span>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-light); padding-bottom: 6px;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">Teléfono:</span>
+                            <span id="confirm-contacto-telefono"
+                                style="font-weight: 600; color: var(--text-primary);"></span>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-light); padding-bottom: 6px;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">Dirección:</span>
+                            <span id="confirm-contacto-direccion"
+                                style="font-weight: 600; color: var(--text-primary);"></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">Correo Electrónico:</span>
+                            <span id="confirm-contacto-correo"
+                                style="font-weight: 600; color: var(--text-primary); max-width: 60%; word-break: break-all;"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer"
+                    style="padding: 16px 24px; gap: 12px; display: flex; justify-content: flex-end;">
+                    <button class="btn btn-outline" onclick="window.regresarContactoFormulario()">Volver</button>
+                    <button class="btn btn-primary" onclick="window.confirmarContactoGuardado()">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-mini-historial" class="modal-overlay">
+        <div class="modal-content" style="width: 450px;">
+            <div class="modal-header">
+                <h3>Opciones y Registro: <span id="mini-historial-nombre"></span></h3>
+                <button class="close-btn"
+                    onclick="document.getElementById('modal-mini-historial').style.display='none'"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 10px;">Últimos 5 días
+                    registrados:
+                </p>
+                <div id="mini-historial-lista" style="display: flex; flex-direction: column; gap: 10px;"></div>
+            </div>
+            <div class="modal-footer" style="justify-content: space-between;">
+                <div>
+                    <button class="btn btn-outline" id="btn-retiro-desde-modal"
+                        style="color: var(--accent-orange); border-color: var(--accent-orange); display: none;"><i
+                            class="fa-solid fa-person-walking-arrow-right"></i> Registrar Retiro</button>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-outline"
+                        onclick="document.getElementById('modal-mini-historial').style.display='none'">Cerrar</button>
+                    <button class="btn btn-primary" id="btn-imprimir-historial-individual"><i
+                            class="fa-solid fa-print"></i>
+                        Historial</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-asignar-actividad" class="modal-overlay">
+        <div class="modal-content" style="width: 500px;">
+            <div class="modal-header">
+                <h3>Formulario de asignación</h3>
+                <button class="close-btn"
+                    onclick="document.getElementById('modal-asignar-actividad').style.display='none'"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Seleccionar Profesor</label>
+                    <input type="text" id="modal-asignar-profesor" class="form-control" placeholder="Escriba o seleccione un profesor..." list="lista-profesores">
+                    <datalist id="lista-profesores">
+                        <option value="Laura Silva"></option>
+                        <option value="Carlos Gómez"></option>
+                        <option value="Martín Diaz"></option>
+                        <option value="Carla Ruiz"></option>
+                    </datalist>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>Tipo de Actividad</label>
+                    <select class="form-control" data-opcional="true">
+                        <option>Zumba</option>
+                        <option>Yoga</option>
+                        <option>Crossfit</option>
+                        <option>Pilates</option>
+                        <option>Musculación</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>Día de la semana</label>
+                    <select class="form-control" id="modal-asignar-dia" data-opcional="true">
+                        <option value="0">Lunes</option>
+                        <option value="1">Martes</option>
+                        <option value="2">Miércoles</option>
+                        <option value="3">Jueves</option>
+                        <option value="4">Viernes</option>
+                        <option value="5">Sábado</option>
+                    </select>
+                </div>
+                <input type="hidden" id="modal-asignar-inicio" class="form-control">
+                <input type="hidden" id="modal-asignar-fin" class="form-control">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                    <div class="form-group">
+                        <label>Hora de Inicio</label>
+                        <div style="display: flex; gap: 6px; align-items: center; margin-top: 6px;">
+                            <input type="number" id="act-inicio-hh" class="form-control-sub" min="0" max="23" placeholder="HH" style="width: 55px; text-align: center; border: 1px solid var(--border-light); background: var(--bg-hover); color: var(--text-primary); border-radius: var(--radius-sm); padding: 6px 4px; font-family: inherit;" oninput="window.detectarPeriodo('act-inicio-hh', 'btn-toggle-ampm-inicio'); window.validateHourInput(this)">
+                            <span style="font-weight: 700; font-size: 1.1rem; color: var(--text-secondary); user-select: none;">:</span>
+                            <input type="number" id="act-inicio-mm" class="form-control-sub" min="0" max="59" placeholder="MM" style="width: 55px; text-align: center; border: 1px solid var(--border-light); background: var(--bg-hover); color: var(--text-primary); border-radius: var(--radius-sm); padding: 6px 4px; font-family: inherit;" oninput="window.validateMinuteInput(this)">
+                            <button type="button" id="btn-toggle-ampm-inicio" class="btn btn-outline" style="padding: 6px; min-width: 50px; font-weight: 600; font-size: 0.85rem;" onclick="window.toggleAmPm('act-inicio-hh', 'btn-toggle-ampm-inicio')">AM</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Hora de Fin</label>
+                        <div style="display: flex; gap: 6px; align-items: center; margin-top: 6px;">
+                            <input type="number" id="act-fin-hh" class="form-control-sub" min="0" max="23" placeholder="HH" style="width: 55px; text-align: center; border: 1px solid var(--border-light); background: var(--bg-hover); color: var(--text-primary); border-radius: var(--radius-sm); padding: 6px 4px; font-family: inherit;" oninput="window.detectarPeriodo('act-fin-hh', 'btn-toggle-ampm-fin'); window.validateHourInput(this)">
+                            <span style="font-weight: 700; font-size: 1.1rem; color: var(--text-secondary); user-select: none;">:</span>
+                            <input type="number" id="act-fin-mm" class="form-control-sub" min="0" max="59" placeholder="MM" style="width: 55px; text-align: center; border: 1px solid var(--border-light); background: var(--bg-hover); color: var(--text-primary); border-radius: var(--radius-sm); padding: 6px 4px; font-family: inherit;" oninput="window.validateMinuteInput(this)">
+                            <button type="button" id="btn-toggle-ampm-fin" class="btn btn-outline" style="padding: 6px; min-width: 50px; font-weight: 600; font-size: 0.85rem;" onclick="window.toggleAmPm('act-fin-hh', 'btn-toggle-ampm-fin')">AM</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline"
+                    onclick="document.getElementById('modal-asignar-actividad').style.display='none'">Cancelar</button>
+                <button class="btn btn-primary" onclick="window.prepararYValidarAsignacion()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-retiro-anticipado" class="modal-overlay">
+        <div class="modal-content" style="width: 450px;">
+            <div class="modal-header">
+                <h3>Registrar Retiro Anticipado</h3>
+                <button class="close-btn"
+                    onclick="document.getElementById('modal-retiro-anticipado').style.display='none'"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p style="margin-bottom: 15px; font-size: 0.9rem; color: var(--text-secondary);">Está por registrar la
+                    salida antes de tiempo del empleado <strong id="retiro-empleado-nombre"></strong>.</p>
+                <div class="form-group">
+                    <label>Motivo de retiro</label>
+                    <select class="form-control">
+                        <option>Problemas de salud</option>
+                        <option>Inconveniente personal/familiar</option>
+                        <option>Autorizado por administración</option>
+                        <option>Otro</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Aclaración / Detalle (Obligatorio)</label>
+                    <textarea class="form-control" rows="3" placeholder="Especifique el motivo de salida..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline"
+                    onclick="document.getElementById('modal-retiro-anticipado').style.display='none'">Cancelar</button>
+                <button class="btn btn-primary" style="background-color: var(--accent-orange); color: white;"
+                    onclick="window.validarYGuardar('modal-retiro-anticipado')">Registrar
+                    Retiro</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-novedad" class="modal-overlay">
+        <div class="modal-content" style="width: 500px;">
+            <div class="modal-header">
+                <h3>Nueva Novedad</h3>
+                <button class="close-btn" onclick="document.getElementById('modal-novedad').style.display='none'"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Tipo de Novedad</label>
+                    <select id="modal-novedad-tipo" class="form-control" data-opcional="true">
+                        <option>Ausencia</option>
+                        <option>Incidente</option>
+                        <option>Reemplazo</option>
+                        <option>Mantenimiento</option>
+                        <option>Queja de cliente</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>Asunto</label>
+                    <input type="text" id="modal-novedad-asunto" class="form-control"
+                        placeholder="Ej: Pérdida de agua en baño de damas">
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>Descripción</label>
+                    <textarea id="modal-novedad-descripcion" class="form-control" rows="4"
+                        placeholder="Detalle la novedad..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline"
+                    onclick="document.getElementById('modal-novedad').style.display='none'">Cancelar</button>
+                <button class="btn btn-primary" onclick="window.guardarNovedadDirecta()">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-nuevo-pago" class="modal-overlay">
+        <div class="modal-content" style="width: 500px; max-height: 90vh; display: flex; flex-direction: column;">
+            <div class="modal-header">
+                <h3 id="pago-modal-title">Registrar Pago</h3>
+                <button class="close-btn" onclick="document.getElementById('modal-nuevo-pago').style.display='none'"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <!-- STEP 1: FORMULARIO -->
+            <div id="pago-form-step" style="display: flex; flex-direction: column; flex: 1; overflow-y: auto;">
+                <div class="modal-body" style="flex: 1; padding: 20px 24px;">
+                    <div class="form-group"><label>Entidad / Concepto</label><input type="text" id="modal-pago-entidad"
+                            class="form-control" readonly></div>
+                    <div class="form-group" style="margin-top: 15px;"><label>Categoría</label><input type="text"
+                            id="modal-pago-categoria" class="form-control" readonly></div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                        <div class="form-group"><label>Monto ($)</label><input type="number" id="modal-pago-monto"
+                                class="form-control" placeholder="0.00"></div>
+                        <div class="form-group">
+                            <label>Método</label>
+                            <select id="modal-pago-metodo" class="form-control">
+                                <option>Transferencia Bancaria</option>
+                                <option>Efectivo</option>
+                                <option>Tarjeta de Débito</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="padding: 16px 24px;">
+                    <button class="btn btn-outline"
+                        onclick="document.getElementById('modal-nuevo-pago').style.display='none'">Cancelar</button>
+                    <button class="btn btn-primary" onclick="window.mostrarConfirmacionPago()">Confirmar</button>
+                </div>
+            </div>
+
+            <!-- STEP 2: CONFIRMACIÓN -->
+            <div id="pago-confirm-step" style="display: none; flex-direction: column; flex: 1; overflow-y: auto;">
+                <div class="modal-body" style="flex: 1; padding: 24px; text-align: center;">
+                    <div
+                        style="font-size: 48px; color: var(--primary); margin-bottom: 16px; background: var(--primary-glow); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fa-solid fa-receipt"></i>
+                    </div>
+                    <h4 style="margin: 0 0 10px; font-size: 1.2rem; font-weight: 600; color: var(--text-primary);">
+                        Confirmación pago</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 24px;">Por favor,
+                        verifique el monto y método de pago antes de proceder.</p>
+
+                    <div
+                        style="text-align: left; background: var(--bg-hover); border: 1px solid var(--border-light); padding: 16px; border-radius: var(--radius-md); display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem;">
+                        <div
+                            style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-light); padding-bottom: 6px;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">Entidad / Concepto:</span>
+                            <span id="confirm-pago-entidad"
+                                style="font-weight: 600; color: var(--text-primary);"></span>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-light); padding-bottom: 6px;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">Categoría:</span>
+                            <span id="confirm-pago-categoria"
+                                style="font-weight: 600; color: var(--text-primary);"></span>
+                        </div>
+                        <div
+                            style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-light); padding-bottom: 6px;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">Monto:</span>
+                            <span id="confirm-pago-monto"
+                                style="font-weight: 700; color: var(--primary); font-size: 1.05rem;"></span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: var(--text-secondary); font-weight: 500;">Método de Pago:</span>
+                            <span id="confirm-pago-metodo" style="font-weight: 600; color: var(--text-primary);"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer"
+                    style="padding: 16px 24px; gap: 12px; display: flex; justify-content: flex-end;">
+                    <button class="btn btn-outline" onclick="window.regresarPagoFormulario()">Volver</button>
+                    <button class="btn btn-primary" onclick="window.confirmarPagoGuardado()">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+
+    <div id="modal-confirmacion-empleado" class="modal-overlay">
+        <div class="modal-content" style="width: 400px;">
+            <div class="modal-header">
+                <h3 id="modal-confirmacion-empleado-title">Confirmar</h3>
+                <button class="close-btn"
+                    onclick="document.getElementById('modal-confirmacion-empleado').style.display='none'"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p id="modal-confirmacion-empleado-message">¿Está seguro que desea realizar esta acción?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline"
+                    onclick="document.getElementById('modal-confirmacion-empleado').style.display='none'">Cancelar</button>
+                <button id="btn-confirmar-empleado-accion" class="btn btn-primary">Sí, Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-confirmar-eliminar-actividad" class="modal-overlay">
+        <div class="modal-content" style="width: 400px;">
+            <div class="modal-header">
+                <h3 style="color: var(--accent-red);"><i class="fa-solid fa-triangle-exclamation"></i> Eliminación actividad</h3>
+                <button class="close-btn"
+                    onclick="document.getElementById('modal-confirmar-eliminar-actividad').style.display='none'"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>¿Está seguro que desea quitar esta actividad del cronograma?</p>
+                <div style="margin-top: 15px; display: flex; align-items: center; gap: 10px;">
+                    <input type="checkbox" id="check-notificar-suspension"
+                        style="width: 16px; height: 16px; accent-color: var(--primary);">
+                    <label for="check-notificar-suspension" style="margin: 0; color: var(--text-primary);">Emitir
+                        notificación de suspensión</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline"
+                    onclick="document.getElementById('modal-confirmar-eliminar-actividad').style.display='none'">Cancelar</button>
+                <button class="btn btn-primary" style="background-color: var(--accent-red);"
+                    onclick="confirmarEliminarActividad()">Sí, Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-mini-historial" class="modal-overlay">
+        <div class="modal-content" style="width: 450px;">
+            <div class="modal-header">
+                <h3>Últimos 5 días: <span id="mini-historial-nombre"></span></h3>
+                <button class="close-btn"
+                    onclick="document.getElementById('modal-mini-historial').style.display='none'"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div id="mini-historial-lista" style="display: flex; flex-direction: column; gap: 10px;">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline"
+                    onclick="document.getElementById('modal-mini-historial').style.display='none'">Cerrar</button>
+                <button class="btn btn-primary" id="btn-imprimir-historial-individual"><i class="fa-solid fa-print"></i>
+                    Imprimir Historial</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+    // =============================================
+    //  SQUATGYM — MOBILE ENHANCEMENTS JS
+    // =============================================
+    (function() {
+        const isMobile = () => window.innerWidth <= 1024;
+
+        // ── BOTTOM NAV: navegación ──────────────────
+        function initBottomNav() {
+            const bnavItems = document.querySelectorAll('.bnav-item[data-target]');
+            const viewSections = document.querySelectorAll('.view-section');
+
+            bnavItems.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Activar sección
+                    viewSections.forEach(s => s.classList.remove('active'));
+                    bnavItems.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const targetId = btn.getAttribute('data-target');
+                    const targetSection = document.getElementById(targetId);
+                    if (targetSection) targetSection.classList.add('active');
+
+                    // Sincronizar con nav-items del sidebar (para que el JS original no se rompa)
+                    document.querySelectorAll('.sidebar .nav-item').forEach(ni => {
+                        ni.classList.toggle('active', ni.getAttribute('data-target') === targetId);
+                    });
+                    document.querySelectorAll('.menu-dropdown-item').forEach(di => {
+                        di.classList.toggle('active', di.getAttribute('data-target') === targetId);
+                    });
+
+                    // Cronograma necesita init
+                    if (targetId === 'view-cronogramas') {
+                        setTimeout(window.initCronograma || function(){}, 50);
+                    }
+
+                    // Cerrar drawer si estaba abierto
+                    closeMobileDrawer();
+                });
+            });
+        }
+
+        // ── LOGO → HOME ─────────────────────────────
+        const logoHome = document.getElementById('mtb-logo-home');
+        if (logoHome) {
+            logoHome.addEventListener('click', () => {
+                const welcomeBtn = document.querySelector('.bnav-item[data-target="view-welcome"]');
+                if (welcomeBtn) welcomeBtn.click();
+            });
+        }
+
+        // ── USER DRAWER ──────────────────────────────
+        const drawerEl = document.getElementById('mobileUserDrawer');
+        const avatarBtn = document.getElementById('mobileUserAvatar');
+
+        function openMobileDrawer() {
+            if (drawerEl) drawerEl.classList.add('show');
+        }
+        function closeMobileDrawer() {
+            if (drawerEl) drawerEl.classList.remove('show');
+        }
+
+        if (avatarBtn && drawerEl) {
+            avatarBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                drawerEl.classList.toggle('show');
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!drawerEl.contains(e.target) && e.target !== avatarBtn) {
+                    closeMobileDrawer();
+                }
+            });
+        }
+
+        // ── LOGOUT MOBILE ────────────────────────────
+        const mobileLogout = document.getElementById('mobileLogoutBtn');
+        if (mobileLogout) {
+            mobileLogout.addEventListener('click', () => {
+                const appContainer = document.getElementById('app-container');
+                const loginContainer = document.getElementById('login-container');
+                const loginForm = document.getElementById('login-form');
+                if (appContainer) appContainer.style.opacity = '0';
+                closeMobileDrawer();
+                setTimeout(() => {
+                    if (appContainer) appContainer.style.display = 'none';
+                    if (loginContainer) loginContainer.style.display = 'flex';
+                    if (loginForm) loginForm.reset();
+                    // Ocultar elementos mobile hasta nuevo login
+                    const mtb = document.getElementById('mobileTopBar');
+                    const mbn = document.getElementById('mobileBottomNav');
+                    if (mtb) mtb.style.display = 'none';
+                    if (mbn) mbn.style.display = 'none';
+                    if (drawerEl) drawerEl.style.display = 'none';
+                    setTimeout(() => { if (loginContainer) loginContainer.style.opacity = '1'; }, 50);
+                }, 400);
+            });
+        }
+
+        // ── NOTIF MOBILE (comparte el dropdown existente) ──
+        const mobileNotifBtn = document.getElementById('mobile-notif-btn');
+        const notifDropdown = document.getElementById('notification-dropdown');
+        if (mobileNotifBtn && notifDropdown) {
+            // Mover el dropdown al wrapper mobile en mobile
+            const mobileWrapper = document.getElementById('mobile-notif-wrapper');
+            if (mobileWrapper) {
+                mobileWrapper.appendChild(notifDropdown);
+            }
+
+            mobileNotifBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                notifDropdown.classList.toggle('show');
+            });
+        }
+
+        // ── SINCRONIZAR AVATARES / NOMBRES CON APP.JS ──
+        const loginForm = document.getElementById('login-form');
+        if (loginForm) {
+            loginForm.addEventListener('submit', function() {
+                setTimeout(syncMobileUserInfo, 100);
+            });
+        }
+
+        function syncMobileUserInfo() {
+            const webName = document.getElementById('userNameWeb');
+            const webRole = document.getElementById('roleDisplayWeb');
+            const webAvatar = document.getElementById('userAvatarWeb');
+
+            const mobName = document.getElementById('mobileDrawerName');
+            const mobRole = document.getElementById('mobileDrawerRole');
+            const mobUserAv = document.getElementById('mobileUserAvatar');
+            const mobDrawAv = document.getElementById('mobileDrawerAvatar');
+
+            if (webName && mobName) {
+                mobName.textContent = webName.innerText;
+            }
+            if (webRole && mobRole) {
+                mobRole.textContent = webRole.innerText;
+            }
+            if (webAvatar) {
+                if (mobUserAv) mobUserAv.src = webAvatar.src;
+                if (mobDrawAv) mobDrawAv.src = webAvatar.src;
+            }
+        }
+
+        // ── ROLE PERMISSIONS EN BOTTOM NAV ──────────
+        function applyMobileRolePermissions(role) {
+            const bnavItems = document.querySelectorAll('.bnav-item[data-allowed-roles]');
+            bnavItems.forEach(btn => {
+                const allowed = btn.getAttribute('data-allowed-roles').split(',');
+                btn.style.display = allowed.includes(role) ? '' : 'none';
+            });
+
+            // Sede: mostrar en drawer solo si admin
+            const branchWrapper = document.getElementById('mobileBranchWrapper');
+            if (branchWrapper) {
+                branchWrapper.style.display = role === 'admin' ? '' : 'none';
+            }
+        }
+
+        // Observar cambio de display en branch-selector (proxy del login)
+        const loginFormEl = document.getElementById('login-form');
+        if (loginFormEl) {
+            loginFormEl.addEventListener('submit', function() {
+                const roleVal = document.getElementById('login-role').value;
+                setTimeout(() => {
+                    applyMobileRolePermissions(roleVal);
+                    syncMobileUserInfo();
+                    // Mostrar UI mobile
+                    const mtb = document.getElementById('mobileTopBar');
+                    const mbn = document.getElementById('mobileBottomNav');
+                    if (mtb) mtb.style.display = '';
+                    if (mbn) mbn.style.display = '';
+                    if (drawerEl) drawerEl.style.display = 'flex';
+                    // Resetear bottom nav al inicio
+                    document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+                    const homeBtn = document.querySelector('.bnav-item[data-target="view-welcome"]');
+                    if (homeBtn) homeBtn.classList.add('active');
+                }, 600);
+            });
+        }
+
+        // ── INIT ─────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', () => {
+            initBottomNav();
+            // Ocultar mobile UI hasta login
+            const mtb = document.getElementById('mobileTopBar');
+            const mbn = document.getElementById('mobileBottomNav');
+            if (mtb) mtb.style.display = 'none';
+            if (mbn) mbn.style.display = 'none';
+            if (drawerEl) drawerEl.style.display = 'none';
+        });
+
+        // Si ya pasó DOMContentLoaded
+        if (document.readyState !== 'loading') {
+            initBottomNav();
+            const mtb = document.getElementById('mobileTopBar');
+            const mbn = document.getElementById('mobileBottomNav');
+            if (mtb) mtb.style.display = 'none';
+            if (mbn) mbn.style.display = 'none';
+            if (drawerEl) drawerEl.style.display = 'none';
+        }
+
+        // ── SINCRONIZAR BOTTOM NAV CON NAV SIDEBAR ──
+        document.querySelectorAll('.sidebar .nav-item[data-target], .menu-dropdown-item[data-target]').forEach(item => {
+            item.addEventListener('click', () => {
+                const target = item.getAttribute('data-target');
+                document.querySelectorAll('.bnav-item').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-target') === target);
+                });
+            });
+        });
+
+    })();
+    </script>
+</body>
+
+</html>
