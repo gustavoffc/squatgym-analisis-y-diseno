@@ -1,0 +1,773 @@
+/* =====================================================
+   SQUATGYM — MOBILE CSS
+   Versión mobile-first. Importar DESPUÉS de styles.css
+   ===================================================== */
+
+/* ---- BOTTOM NAV BAR (reemplaza el sidebar en mobile) ---- */
+.mobile-bottom-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 64px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    z-index: 200;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+    box-sizing: border-box;
+}
+
+.mobile-bottom-nav .bnav-inner {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: stretch;
+    box-sizing: border-box;
+}
+
+.mobile-bottom-nav .bnav-item {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0;
+    transition: color 0.2s ease;
+    position: relative;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    padding: 0;
+    overflow: hidden;
+}
+
+.mobile-bottom-nav .bnav-item i {
+    font-size: 19px;
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.mobile-bottom-nav .bnav-item.active {
+    color: var(--primary);
+}
+
+.mobile-bottom-nav .bnav-item.active i {
+    transform: translateY(-1px);
+}
+
+.mobile-bottom-nav .bnav-item.active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 20%;
+    right: 20%;
+    height: 2px;
+    background: var(--primary);
+    border-radius: 0 0 3px 3px;
+}
+
+/* ---- MOBILE TOP HEADER SIMPLIFICADO ---- */
+.mobile-top-bar {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    z-index: 150;
+    padding: 0 16px;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow-sm);
+}
+
+.mobile-top-bar .mtb-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.mobile-top-bar .mtb-logo i {
+    font-size: 20px;
+}
+
+.mobile-top-bar .mtb-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mobile-top-bar .mtb-user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid var(--primary);
+    object-fit: cover;
+    cursor: pointer;
+}
+
+/* ---- MOBILE USER DRAWER ---- */
+.mobile-user-drawer {
+    display: none;
+    position: fixed;
+    top: 56px;
+    right: 0;
+    width: 260px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 0 0 0 var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    z-index: 300;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    flex-direction: column;
+    gap: 0;
+}
+
+.mobile-user-drawer.show {
+    transform: translateX(0);
+}
+
+.mobile-user-drawer .mud-header {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.mobile-user-drawer .mud-header img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--primary);
+}
+
+.mobile-user-drawer .mud-info .mud-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text-primary);
+}
+
+.mobile-user-drawer .mud-info .mud-role {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+}
+
+.mobile-user-drawer .mud-branch {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.mobile-user-drawer .mud-branch select {
+    width: 100%;
+    background: var(--primary-glow);
+    border: 1px solid rgba(16,185,129,0.3);
+    color: var(--primary);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    outline: none;
+}
+
+.mobile-user-drawer .mud-logout {
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--accent-red);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.mobile-user-drawer .mud-logout:hover {
+    background: rgba(239,68,68,0.05);
+}
+
+/* ---- NOTIF BTN MOBILE ---- */
+.mobile-notif-btn {
+    position: relative;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+}
+
+.mobile-notif-btn .badge {
+    width: 16px;
+    height: 16px;
+    font-size: 9px;
+}
+
+/* ---- MOBILE CONTENT LAYOUT ---- */
+@media (max-width: 1024px) {
+
+    /* Ocultar elementos desktop */
+    .sidebar,
+    .sidebar-overlay,
+    .top-header,
+    .mobile-menu-btn,
+    .sidebar-toggle-btn {
+        display: none !important;
+    }
+
+    /* Mostrar elementos mobile */
+    .mobile-bottom-nav {
+        display: flex;
+    }
+
+    .mobile-top-bar {
+        display: flex;
+    }
+
+    /* App container ocupa full width */
+    .app-container {
+        display: block !important;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    .main-content {
+        display: block;
+        overflow: hidden;
+        height: 100vh;
+    }
+
+    /* Content wrapper ajustado para top bar y bottom nav */
+    .content-wrapper {
+        padding: 12px 14px 80px;
+        height: 100vh;
+        overflow-y: auto;
+        padding-top: 68px; /* 56px topbar + 12px padding */
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* ---- LOGIN MOBILE ---- */
+    .login-box {
+        padding: 28px 20px;
+        margin: 12px;
+        max-width: 100%;
+        border-radius: var(--radius-lg);
+    }
+
+    .login-header .logo {
+        font-size: 26px;
+    }
+
+    /* ---- PÁGINAS / SECCIONES ---- */
+    .page-header {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .page-header h2 {
+        font-size: 20px;
+    }
+
+    .page-header p {
+        font-size: 13px;
+    }
+
+    /* ---- CARDS ---- */
+    .card {
+        padding: 14px;
+        border-radius: var(--radius-md);
+    }
+
+    /* ---- STATS GRID ---- */
+    .stats-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 14px;
+        gap: 12px;
+        flex-direction: row;
+    }
+
+    .stat-icon {
+        width: 44px;
+        height: 44px;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .stat-info .value {
+        font-size: 20px;
+    }
+
+    .stat-info h3 {
+        font-size: 11px;
+    }
+
+    .stat-info .trend {
+        font-size: 10px;
+    }
+
+    /* ---- CHARTS ---- */
+    .charts-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .chart-card {
+        padding: 16px;
+    }
+
+    .chart-container {
+        height: 200px;
+    }
+
+    /* ---- FILTROS ---- */
+    .filters-row {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .filter-input,
+    .filter-select {
+        width: 100%;
+        font-size: 15px;
+        padding: 11px 14px;
+    }
+
+    /* ---- TABLAS — scroll horizontal deslizable con el dedo ---- */
+    .table-container,
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: var(--radius-md);
+    }
+
+    /* Wrapper extra por si la tabla está directo en .card sin .table-container */
+    .card > .data-table,
+    .card > table.data-table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        width: 100%;
+    }
+
+    .data-table {
+        /* Mantener como tabla real, solo agregar scroll */
+        display: table;
+        min-width: 520px; /* fuerza scroll si la pantalla es más angosta */
+        width: 100%;
+    }
+
+    .data-table thead {
+        display: table-header-group;
+    }
+
+    .data-table tbody {
+        display: table-row-group;
+    }
+
+    .data-table tbody tr {
+        display: table-row;
+        background: none;
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        margin-bottom: 0;
+        gap: 0;
+        box-shadow: none;
+    }
+
+    .data-table tbody tr:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+        box-shadow: none;
+    }
+
+    .data-table tbody td {
+        display: table-cell;
+        align-items: unset;
+        justify-content: unset;
+        padding: 10px 8px;
+        border: none;
+        font-size: 13px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .data-table tbody td:last-child {
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 10px;
+    }
+
+    /* Quitar pseudo-elementos de data-label */
+    .data-table tbody td[data-label]::before {
+        content: none;
+    }
+
+    .data-table th,
+    .data-table td {
+        padding: 10px 8px;
+        white-space: nowrap;
+    }
+
+    /* User cell normal dentro de tabla */
+    .data-table tbody td .user-cell {
+        flex-direction: row;
+        gap: 8px;
+    }
+
+    /* ---- HEADER FILTERS ---- */
+    .header-filters {
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .header-filters input[type="week"] {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .header-filters button {
+        width: 100%;
+    }
+
+    /* ---- TABS ---- */
+    .tabs-nav {
+        overflow-x: auto;
+        gap: 0;
+        -webkit-overflow-scrolling: touch;
+        flex-wrap: nowrap;
+        padding-bottom: 0;
+    }
+
+    .tab-btn {
+        white-space: nowrap;
+        padding: 10px 14px;
+        font-size: 13px;
+        flex-shrink: 0;
+    }
+
+    /* ---- MODALES MOBILE ---- */
+    .modal-overlay {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .modal-content {
+        width: 100% !important;
+        max-height: 92vh;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0 !important;
+        animation: slideUpModal 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        margin: 0 !important;
+    }
+
+    @keyframes slideUpModal {
+        from {
+            transform: translateY(100%);
+            opacity: 0.8;
+        }
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .modal-header {
+        padding: 16px 18px;
+    }
+
+    .modal-body {
+        padding: 16px 18px;
+    }
+
+    .modal-footer {
+        padding: 14px 18px;
+        padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Grids de formularios 2 cols → 1 col */
+    .modal-body [style*="grid-template-columns: 1fr 1fr"] {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0 !important;
+    }
+
+    /* ---- CRONOGRAMA ---- */
+    .calendar-wrapper {
+        border-radius: var(--radius-md);
+    }
+
+    #cronograma-grid {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* ---- WELCOME SCREEN ---- */
+    .welcome-container {
+        height: auto !important;
+        padding: 20px 12px !important;
+    }
+
+    .welcome-card {
+        padding: 28px 20px !important;
+        gap: 16px !important;
+        max-width: 100% !important;
+    }
+
+    .welcome-icon {
+        width: 80px !important;
+        height: 80px !important;
+        font-size: 36px !important;
+    }
+
+    .welcome-card h2 {
+        font-size: 1.5rem !important;
+    }
+
+    .welcome-card p {
+        font-size: 0.95rem !important;
+    }
+
+    /* ---- NOVEDADES ---- */
+    .news-card {
+        padding: 14px;
+    }
+
+    .news-card h3 {
+        font-size: 15px;
+    }
+
+    .news-card p {
+        font-size: 13px;
+    }
+
+    /* ---- NOTIFICATION DROPDOWN MOBILE ---- */
+    .notification-dropdown {
+        position: fixed !important;
+        top: 56px !important;
+        left: 8px !important;
+        right: 8px !important;
+        width: auto !important;
+        border-radius: var(--radius-lg);
+    }
+
+    /* ---- PROFESOR DASHBOARD ---- */
+    .profesor-dashboard-layout {
+        flex-direction: column;
+    }
+
+    .history-sidebar {
+        width: 100% !important;
+        display: flex;
+        flex-direction: row;
+        overflow-x: auto;
+        padding: 10px;
+        gap: 8px;
+    }
+
+    .history-sidebar h3 {
+        display: none;
+    }
+
+    .history-list {
+        display: flex;
+        gap: 8px;
+        padding: 0;
+    }
+
+    .history-list li {
+        white-space: nowrap;
+        margin-bottom: 0;
+        padding: 8px 14px;
+    }
+
+    /* ---- STAT CARDS GRID PAGOS ---- */
+    .stat-cards-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    /* ---- PAGINATION ---- */
+    .pagination {
+        flex-wrap: wrap;
+        gap: 4px;
+        justify-content: center;
+    }
+
+    /* ---- ACCORDION ---- */
+    .accordion-header {
+        padding: 14px;
+    }
+
+    .accordion-content {
+        padding: 0 14px;
+    }
+
+    .accordion-card.open .accordion-content {
+        padding: 0 14px 14px;
+    }
+
+    /* ---- FLEX ROW CARD (estadísticas) ---- */
+    .flex-row-card .value {
+        font-size: 26px;
+    }
+
+    /* ---- EXPORT BUTTONS MOBILE ---- */
+    #btn-imprimir-asistencia,
+    #btn-imprimir-pagos {
+        margin-right: 0 !important;
+        margin-left: auto;
+    }
+
+    /* ---- SELECTOR DE SEDE EN DRAWER ---- */
+    .branch-selector {
+        display: none !important;
+    }
+
+    /* ── FIN TABLAS ── */
+
+    /* ---- BUSCADOR ASISTENCIA ---- */
+    #profesor-search-container {
+        min-width: 100% !important;
+    }
+
+    /* Resultado del buscador */
+    #profesor-result-panel {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+    }
+
+    #profesor-result-panel > div:last-child {
+        width: 100%;
+    }
+
+    #btn-marcar-ingreso-unico {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* ---- FILTER FECHAS ---- */
+    #filtros-fecha-asistencia,
+    [style*="padding: 4px 12px; border-radius: 8px; border: 1px solid"] {
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    /* ---- IMAGEN AVATAR EN LEGAJOS ---- */
+    .user-cell img {
+        width: 36px;
+        height: 36px;
+    }
+
+    .user-cell .name {
+        font-size: 14px;
+    }
+
+    /* ---- BOTON FLOTANTE AGREGAR (solo admin/encargado) ---- */
+    .fab-add {
+        position: fixed;
+        bottom: 76px;
+        right: 16px;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: white;
+        border: none;
+        font-size: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 16px rgba(16,185,129,0.45);
+        cursor: pointer;
+        z-index: 180;
+        transition: transform 0.2s ease, box-shadow 0.2s;
+    }
+
+    .fab-add:active {
+        transform: scale(0.93);
+        box-shadow: 0 2px 8px rgba(16,185,129,0.3);
+    }
+
+    /* ---- PAGO CONFIRM STEP ---- */
+    #pago-confirm-step .modal-body {
+        padding: 20px 18px;
+    }
+
+    /* ---- CRONOGRAMA HEADER ---- */
+    .calendar-header {
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 14px;
+    }
+
+    /* ---- RESUMEN TAB PAGOS ---- */
+    #tab-resumen [style*="grid-template-columns: 1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* ---- SAFE AREA (iPhone notch/home bar) ---- */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+    @media (max-width: 1024px) {
+        .mobile-bottom-nav {
+            padding-bottom: env(safe-area-inset-bottom);
+            height: calc(64px + env(safe-area-inset-bottom));
+        }
+
+        .content-wrapper {
+            padding-bottom: calc(80px + env(safe-area-inset-bottom));
+        }
+    }
+}
+
+/* ---- EXTRA SMALL (375px phones) ---- */
+@media (max-width: 400px) {
+    .stats-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .stat-cards-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .page-header h2 {
+        font-size: 18px;
+    }
+
+    .mobile-top-bar .mtb-logo span {
+        display: none;
+    }
+
+    .tab-btn {
+        font-size: 12px;
+        padding: 10px 10px;
+        gap: 5px;
+    }
+
+    .tab-btn i {
+        font-size: 13px;
+    }
+}
