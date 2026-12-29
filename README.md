@@ -5,6 +5,21 @@
 ![HTML/CSS/JS](https://img.shields.io/badge/prototipo-HTML%20·%20CSS%20·%20JS-E34F26?logo=html5&logoColor=white)
 ![UTN FRRe](https://img.shields.io/badge/UTN-FRRe-0a3d62)
 
+**[▶ Probar el prototipo online](https://gustavoffc.github.io/squatgym-analisis-y-diseno/prototipo/)** · entrá con cualquier usuario y contraseña, y elegí un rol.
+
+> **In English:** a management system for a gym with two branches, taken through the whole engineering cycle over two
+> university courses: interviews and PIECES analysis, an **IEEE 830** requirements specification, business and domain
+> modelling, use case realization with class, CRC and sequence diagrams, layered architecture, **Facade** and **State**
+> patterns, and a clickable prototype with role-based access and PDF reports. Team work.
+
+![Pantalla de pagos y egresos del prototipo](docs/prototipo-pagos.jpg)
+
+## El recorrido
+
+| 1. Relevar | 2. Especificar | 3. Modelar | 4. Diseñar | 5. Prototipar |
+|---|---|---|---|---|
+| Entrevistas, factibilidad y análisis PIECES | Requisitos según IEEE 830 | Casos de uso, actividades y modelo de dominio | Clases, CRC, secuencia, capas y patrones | Pantallas por rol, gráficos y reportes en PDF |
+
 **SquatGym** es un gimnasio ficticio con dos sucursales que encarga un sistema de gestión: socios y cuotas,
 personal y asistencias, clases y profesores, kiosco, proveedores y reportes. Lo trabajamos en dos materias seguidas:
 
@@ -26,7 +41,7 @@ El prototipo cubre el módulo de **administración de personal y pagos** que le 
 - Reportes exportables a **PDF** (jsPDF): asistencias, pagos y egresos por categoría, con corte de control.
 - Hoja de estilos para celular.
 
-Para verlo, abrí `prototipo/index.html` en el navegador (los datos de ejemplo son ficticios).
+Está [online](https://gustavoffc.github.io/squatgym-analisis-y-diseno/prototipo/); también podés abrir `prototipo/index.html` en tu computadora. Los datos de ejemplo son ficticios.
 
 ## Documentación
 
